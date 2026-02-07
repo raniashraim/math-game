@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الزوايا المتكافئة | المعلمة رانية شريم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --btn-grad: linear-gradient(to right, #ff512f, #dd2476);
+            --correct: #00b09b;
+            --wrong: #ff416c;
+            --glass: rgba(255, 255, 255, 0.95);
+            --glass-dark: rgba(245, 247, 250, 0.92);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--primary-grad);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            direction: rtl;
+        }
+
+        .container {
+            background: var(--glass);
+            width: 95%;
+            max-width: 620px;
+            border-radius: 22px;
+            padding: 25px 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: #4a0072;
+            margin-bottom: 6px;
+            font-weight: 900;
+            font-size: 1.9rem;
+            line-height: 1.2;
+        }
+        
+        h2 {
+            color: #5a3a85;
+            margin: 10px 0;
+            font-weight: 800;
+            font-size: 1.55rem;
+        }
+        
+        h3 {
+            color: #dd2476;
+            margin: 4px 0 10px;
+            font-weight: 700;
+            font-size: 1.35rem;
+        }
+        
+        p {
+            color: #444;
+            line-height: 1.7;
+            font-size: 1.08rem;
+            margin: 9px 0;
+        }
+        
+        strong {
+            color: #764ba2;
+            font-weight: 800;
+        }
+        
+        input[type="text"] {
+            width: 88%;
+            max-width: 420px;
+            padding: 13px 16px;
+            border: 2px solid #d4c8e8;
+            border-radius: 50px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.18rem;
+            text-align: center;
+            outline: none;
+            transition: var(--transition);
+            margin: 16px 0;
+            box-shadow: 0 3px 9px rgba(0,0,0,0.08);
+            font-weight: 500;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.15), 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        input[type="text"]::placeholder {
+            color: #a594c3;
+            opacity: 1;
+            font-weight: 400;
+        }
+
+        .main-btn {
+            background: var(--btn-grad);
+            color: white;
+            border: none;
+            padding: 11px 38px;
+            font-size: 1.22rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 800;
+            box-shadow: 0 5px 14px rgba(221, 36, 118, 0.42);
+            transition: var(--transition);
+            display: inline-block;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+        
+        .main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(221, 36, 118, 0.52);
+        }
+        
+        .main-btn:active {
+            transform: translateY(1px);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.55s ease-out;
+        }
+        
+        .active {
+            display: block;
+        }
+
+        .example-box {
+            background: var(--glass-dark);
+            border-radius: 13px;
+            padding: 16px;
+            margin: 16px 0;
+            text-align: right;
+            border-right: 4px solid #764ba2;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 18px;
+            color: white;
+            font-size: 0.98rem;
+            font-weight: 700;
+            margin: 3px 2px;
+            min-width: 58px;
+        }
+        
+        .tag-ok {
+            background: var(--correct);
+        }
+        
+        .tag-no {
+            background: var(--wrong);
+        }
+        
+        .example-box ul {
+            text-align: right;
+            margin: 11px 0 4px;
+            padding-right: 14px;
+        }
+        
+        .example-box li {
+            margin: 6px 0;
+            line-height: 1.6;
+            font-size: 0.98rem;
+            color: #3a3a3a;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 18px 0;
+            min-height: 190px;
+        }
+        
+        .game-btn {
+            background: white;
+            border: 2px solid #eae9f0;
+            color: #2d2542;
+            padding: 18px 7px;
+            font-size: 1.45rem;
+            font-weight: 800;
+            border-radius: 17px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 11px rgba(0,0,0,0.07);
+        }
+        
+        .game-btn:hover {
+            border-color: #764ba2;
+            color: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.11);
+        }
+        
+        .game-btn:disabled {
+            opacity: 0.75;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .correct-ans {
+            background: var(--correct) !important;
+            color: white !important;
+            border-color: var(--correct) !important;
+            box-shadow: 0 0 18px rgba(0, 176, 155, 0.5) !important;
+            animation: pop 0.4s;
+        }
+        
+        .wrong-ans {
+            background: var(--wrong) !important;
+            color: white !important;
+            border-color: var(--wrong) !important;
+            box-shadow: 0 0 18px rgba(255, 65, 108, 0.5) !important;
+            animation: shake 0.4s;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            color: #5a3a85;
+            margin-bottom: 10px;
+            font-size: 1.18rem;
+            background: rgba(240, 244, 250, 0.75);
+            padding: 7px 14px;
+            border-radius: 13px;
+        }
+        
+        .progress-container {
+            background: #eef1f7;
+            height: 9px;
+            width: 100%;
+            border-radius: 9px;
+            margin: 10px 0 18px;
+            overflow: hidden;
+        }
+        
+        #progress-bar {
+            background: var(--btn-grad);
+            height: 100%;
+            width: 0%;
+            border-radius: 9px;
+            transition: width 0.95s ease;
+        }
+        
+        .feedback {
+            min-height: 24px;
+            font-weight: 800;
+            margin-top: 9px;
+            font-size: 1.18rem;
+            padding: 7px 14px;
+            border-radius: 11px;
+            transition: var(--transition);
+        }
+        
+        .feedback.correct {
+            color: var(--correct);
+            background: rgba(0, 176, 155, 0.16);
+        }
+        
+        .feedback.wrong {
+            color: var(--wrong);
+            background: rgba(255, 65, 108, 0.16);
+        }
+        
+        .explanation-box {
+            background: #fff7f7;
+            border-left: 4px solid var(--wrong);
+            border-radius: 11px;
+            padding: 19px;
+            margin: 19px 0;
+            text-align: right;
+            box-shadow: 0 3px 9px rgba(0,0,0,0.08);
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .explanation-box.active {
+            display: block;
+        }
+        
+        .explanation-box h4 {
+            color: var(--wrong);
+            margin-bottom: 11px;
+            font-size: 1.32rem;
+            font-weight: 800;
+        }
+        
+        .explanation-box p {
+            color: #555;
+            font-size: 1.08rem;
+            line-height: 1.85;
+            margin: 9px 0;
+        }
+        
+        .highlight {
+            background: rgba(255, 65, 108, 0.22);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: 800;
+            color: #c50000;
+        }
+        
+        .correct-highlight {
+            background: rgba(0, 176, 155, 0.22);
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: 800;
+            color: #007a5d;
+        }
+
+        .result-card {
+            background: var(--glass-dark);
+            padding: 18px 14px;
+            border-radius: 19px;
+            margin: 14px 0;
+            box-shadow: 0 7px 22px rgba(0, 0, 0, 0.11);
+            border: 1px solid #eae9f0;
+        }
+        
+        .final-score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin: 7px 0;
+            background: var(--btn-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+        }
+        
+        .score-label {
+            font-size: 1.45rem;
+            color: #5a3a85;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+            margin: 18px 0;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 16px 11px;
+            border-radius: 13px;
+            box-shadow: 0 3px 11px rgba(0,0,0,0.08);
+            border-top: 4px solid;
+        }
+        
+        .stat-item.total {
+            border-top-color: #764ba2;
+        }
+        
+        .stat-item.correct {
+            border-top-color: var(--correct);
+        }
+        
+        .stat-item.wrong {
+            border-top-color: var(--wrong);
+        }
+        
+        .stat-number {
+            font-size: 2.25rem;
+            font-weight: 900;
+            margin: 5px 0 3px;
+        }
+        
+        .stat-total {
+            color: #764ba2;
+        }
+        
+        .stat-correct {
+            color: var(--correct);
+        }
+        
+        .stat-wrong {
+            color: var(--wrong);
+        }
+        
+        .stat-label {
+            font-size: 1.08rem;
+            color: #666;
+            font-weight: 700;
+        }
+        
+        .percentage-bar {
+            background: #eef1f7;
+            height: 24px;
+            width: 100%;
+            border-radius: 11px;
+            margin: 18px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .percentage-fill {
+            height: 100%;
+            background: var(--btn-grad);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.22rem;
+            width: 0%;
+            transition: width 1.15s ease;
+        }
+        
+        .message-bubble {
+            background: white;
+            border-radius: 17px;
+            padding: 15px 19px;
+            margin: 18px 0;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+            font-weight: 700;
+            font-size: 1.32rem;
+            border: 2px solid #f0e9ff;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.11); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-7px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(7px); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 18px 14px;
+                width: 96%;
+            }
+            
+            h1 {
+                font-size: 1.65rem;
+            }
+            
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-btn {
+                padding: 15px 5px;
+                font-size: 1.32rem;
+            }
+            
+            .main-btn {
+                padding: 9px 26px;
+                font-size: 1.12rem;
+                margin-top: 9px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 7px;
+                font-size: 1.08rem;
+                padding: 5px 11px;
+            }
+            
+            .final-score {
+                font-size: 2.8rem;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .stat-number {
+                font-size: 1.9rem;
+            }
+            
+            .percentage-bar {
+                height: 21px;
+            }
+            
+            .percentage-fill {
+                font-size: 1.12rem;
+            }
+            
+            .message-bubble {
+                font-size: 1.22rem;
+                padding: 13px 16px;
+            }
+            
+            .explanation-box {
+                padding: 15px;
+                font-size: 0.96rem;
+            }
+            
+            .explanation-box h4 {
+                font-size: 1.18rem;
+            }
+            
+            .explanation-box p {
+                font-size: 0.98rem;
+                line-height: 1.8;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="screen-start" class="screen active">
+        <h1>لعبة الزوايا المتكافئة</h1>
+        <h3>إعداد المعلمة: رانية شريم</h3>
+        <p>أهلاً بكِ في تحدي الرياضيات للصف العاشر.<br>الرجاء كتابة اسمكِ للبدء:</p>
+        <input type="text" id="studentNameInput" placeholder="اكتب اسمك هنا..." autocomplete="off">
+        <br>
+        <button class="main-btn" id="startBtn">دخول</button>
+    </div>
+
+    <div id="screen-tutorial" class="screen">
+        <h1>كيف تلعبين؟</h1>
+        <p>ستظهر لكِ 4 زوايا، <strong>ثلاثة منها متكافئة</strong> (لها نفس الوضع النهائي) وواحدة <strong>مختلفة</strong>.</p>
+        
+        <div class="example-box">
+            <strong>مثال توضيحي:</strong><br>
+            لدينا الزوايا: <span class="tag tag-ok">30°</span> ، <span class="tag tag-ok">390°</span> ، <span class="tag tag-ok">-330°</span> ، <span class="tag tag-no">100°</span><br><br>
+            <ul>
+                <li>الزاوية 390° = 30° + 360° ✅ (دورة كاملة)</li>
+                <li>الزاوية -330° = 30° - 360° ✅ (دورة كاملة عكسية)</li>
+                <li>أما الزاوية <strong>100°</strong> فهي مختلفة تماماً ❌</li>
+            </ul>
+        </div>
+        <p style="color: #dd2476; font-weight: 800; font-size: 1.28rem;">مهمتك: اختيار الزاوية المختلفة (ليست مكافئة للأخريات)!</p>
+        <button class="main-btn" id="tutorialBtn">ابدأ التحدي</button>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="stats">
+            <span id="display-name">الطالبة: ...</span>
+            <span>النقاط: <span id="score">0</span>/10</span>
+        </div>
+        
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+        
+        <h2>أي هذه الزوايا مختلفة؟</h2>
+        
+        <div class="game-grid" id="options-area">
+            <!-- سيتم ملء الخيارات ديناميكيًا -->
+        </div>
+        
+        <p id="feedback" class="feedback"></p>
+        
+        <div id="explanation-box" class="explanation-box">
+            <h4>لماذا إجابتك خاطئة؟</h4>
+            <p id="explanation-text"></p>
+        </div>
+    </div>
+
+    <div id="screen-end" class="screen">
+        <h1 id="end-title">أحسنتِ!</h1>
+        <p>نتائجك يا <span id="final-name" style="color:#764ba2; font-weight:800;">الطالبة</span></p>
+        
+        <div class="result-card">
+            <div class="score-label">نتيجتك النهائية</div>
+            <div class="final-score"><span id="final-score">0</span>/10</div>
+        </div>
+        
+        <div class="stats-summary">
+            <div class="stat-item total">
+                <div class="stat-label">إجمالي الأسئلة</div>
+                <div class="stat-number stat-total" id="total-questions">10</div>
+            </div>
+            <div class="stat-item correct">
+                <div class="stat-label">الإجابات الصحيحة</div>
+                <div class="stat-number stat-correct" id="correct-answers">0</div>
+            </div>
+            <div class="stat-item wrong">
+                <div class="stat-label">الإجابات الخاطئة</div>
+                <div class="stat-number stat-wrong" id="wrong-answers">0</div>
+            </div>
+        </div>
+        
+        <div class="percentage-bar">
+            <div class="percentage-fill" id="percentage-fill">0%</div>
+        </div>
+        
+        <div class="message-bubble" id="result-message">
+            <!-- سيتم ملؤه ديناميكيًا -->
+        </div>
+
+        <button class="main-btn" id="restartBtn">لعب مرة أخرى ↺</button>
+    </div>
+
+</div>
+
+<script>
+    // متغيرات اللعبة
+    let studentName = "";
+    let score = 0;
+    let wrongAnswers = 0;
+    let currentQuestion = 0;
+    const totalQuestions = 10;
+    let isProcessing = false;
+    let currentBaseAngle = 0;
+    let currentCorrectAnswer = 0;
+    let currentSelectedAngle = 0;
+
+    // دالة مساعدة للحصول على رقم عشوائي بين min و max (شامل)
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // التنقل بين الشاشات
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    // بدء اللعبة بعد إدخال الاسم
+    document.getElementById('startBtn').addEventListener('click', function() {
+        const input = document.getElementById('studentNameInput');
+        if (input.value.trim() === "") {
+            alert("⚠️ الرجاء كتابة اسمكِ أولاً!");
+            input.focus();
+            return;
+        }
+        studentName = input.value.trim();
+        document.getElementById('display-name').innerText = "الطالبة: " + studentName;
+        showScreen('screen-tutorial');
+    });
+
+    // دعم مفتاح Enter في حقل الإدخال
+    document.getElementById('studentNameInput').addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            document.getElementById('startBtn').click();
+        }
+    });
+
+    // بدء اللعبة من شاشة الشرح
+    document.getElementById('tutorialBtn').addEventListener('click', function() {
+        resetGame();
+        showScreen('screen-game');
+        nextQuestion();
+    });
+
+    // إعادة اللعبة
+    document.getElementById('restartBtn').addEventListener('click', function() {
+        resetGame();
+        showScreen('screen-start');
+        document.getElementById('studentNameInput').value = studentName;
+        setTimeout(() => {
+            document.getElementById('studentNameInput').focus();
+        }, 100);
+    });
+
+    // دالة إعادة تعيين اللعبة
+    function resetGame() {
+        score = 0;
+        wrongAnswers = 0;
+        currentQuestion = 0;
+        isProcessing = false;
+        document.getElementById('score').innerText = "0";
+        document.getElementById('progress-bar').style.width = "0%";
+    }
+
+    function updateProgressBar() {
+        const progress = (currentQuestion / totalQuestions) * 100;
+        document.getElementById('progress-bar').style.width = progress + "%";
+    }
+
+    // توليد سؤال جديد (بدون تعديل Math.random)
+    function generateQuestion() {
+        // زاوية أساسية عشوائية بين 0 و 359
+        currentBaseAngle = getRandomInt(0, 359);
+        
+        // زاويتان مكافئتان (بإضافة أو طرح 360 و 720)
+        const equiv1 = currentBaseAngle + (getRandomInt(0, 1) * 2 - 1) * 360; // ±360
+        const equiv2 = currentBaseAngle + (getRandomInt(0, 1) * 2 - 1) * 720; // ±720
+        
+        // زاوية مختلفة (نضمن أنها ليست مكافئة)
+        let diff;
+        do {
+            diff = getRandomInt(0, 359);
+            // حساب القيمة المعيارية
+            const normalizedDiff = ((diff % 360) + 360) % 360;
+            const normalizedBase = ((currentBaseAngle % 360) + 360) % 360;
+            // التأكد من أن الفرق كبير بما يكفي
+        } while (Math.abs(diff - currentBaseAngle) < 50 || Math.abs(diff - currentBaseAngle) > 310);
+        
+        currentCorrectAnswer = diff;
+        
+        // إنشاء الخيارات
+        const options = [
+            { val: currentBaseAngle, correct: false },
+            { val: equiv1, correct: false },
+            { val: equiv2, correct: false },
+            { val: diff, correct: true }
+        ];
+        
+        // خلط الخيارات عشوائياً
+        return options.sort(() => Math.random() - 0.5);
+    }
+
+    function nextQuestion() {
+        if (currentQuestion >= totalQuestions) {
+            endGame();
+            return;
+        }
+
+        const options = generateQuestion();
+        const area = document.getElementById('options-area');
+        const feedback = document.getElementById('feedback');
+        const explanationBox = document.getElementById('explanation-box');
+        
+        area.innerHTML = "";
+        feedback.textContent = "";
+        feedback.className = "feedback";
+        explanationBox.classList.remove('active');
+        
+        isProcessing = false;
+        
+        // إنشاء أزرار الخيارات
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'game-btn';
+            btn.innerHTML = `${opt.val}°`;
+            btn.dataset.correct = opt.correct;
+            btn.dataset.value = opt.val;
+            
+            btn.addEventListener('click', function() {
+                if (isProcessing) return;
+                handleAnswer(this, opt.correct, opt.val);
+            });
+            
+            area.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(btn, isCorrect, selectedValue) {
+        if (isProcessing) return;
+        isProcessing = true;
+        currentSelectedAngle = selectedValue;
+        
+        // تعطيل جميع الأزرار
+        document.querySelectorAll('.game-btn').forEach(b => b.disabled = true);
+        
+        const feedback = document.getElementById('feedback');
+        const explanationBox = document.getElementById('explanation-box');
+        const explanationText = document.getElementById('explanation-text');
+        
+        if (isCorrect) {
+            btn.classList.add('correct-ans');
+            feedback.textContent = "✓ إجابة صحيحة! هذه هي الزاوية المختلفة";
+            feedback.className = "feedback correct";
+            score++;
+            document.getElementById('score').textContent = score;
+            
+            // الانتقال للسؤال التالي بعد 1.5 ثانية
+            setTimeout(nextQuestion, 1500);
+        } else {
+            btn.classList.add('wrong-ans');
+            feedback.textContent = "✗ إجابة خاطئة - اقرأي الشرح أدناه";
+            feedback.className = "feedback wrong";
+            wrongAnswers++;
+            
+            // إظهار الإجابة الصحيحة
+            document.querySelectorAll('.game-btn').forEach(b => {
+                if (b.dataset.correct === "true") {
+                    b.classList.add('correct-ans');
+                }
+            });
+            
+            // عرض شرح مفصل
+            showExplanation();
+            
+            // إعطاء وقت كافٍ للقراءة (8 ثوانٍ)
+            setTimeout(nextQuestion, 8000);
+        }
+        
+        currentQuestion++;
+        updateProgressBar();
+    }
+
+    function showExplanation() {
+        const explanationBox = document.getElementById('explanation-box');
+        const explanationText = document.getElementById('explanation-text');
+        
+        // حساب القيمة المعيارية للزاوية
+        const normalizeAngle = (angle) => {
+            let normalized = angle % 360;
+            if (normalized < 0) normalized += 360;
+            return Math.round(normalized);
+        };
+        
+        const selectedNorm = normalizeAngle(currentSelectedAngle);
+        const baseNorm = normalizeAngle(currentBaseAngle);
+        
+        // تحديد عدد الدورات
+        const getRotations = (angle) => {
+            const abs = Math.abs(angle);
+            const rotations = Math.floor(abs / 360);
+            if (rotations === 0) return "";
+            if (rotations === 1) return "دورة واحدة كاملة";
+            return `${rotations} دورات كاملة`;
+        };
+        
+        let explanation = "";
+        
+        // شرح سبب الخطأ
+        if (selectedNorm === baseNorm) {
+            explanation = `الزاوية <span class="highlight">${currentSelectedAngle}°</span> `;
+            if (Math.abs(currentSelectedAngle) >= 360) {
+                const direction = currentSelectedAngle > 0 ? "في اتجاه عقارب الساعة" : "عكس اتجاه عقارب الساعة";
+                const rotations = getRotations(currentSelectedAngle);
+                if (rotations) explanation += `تدور ${rotations} ${direction} `;
+            }
+            explanation += `وتنتهي عند نفس الوضع النهائي (${baseNorm}°) مثل الزاوية الأساسية، `;
+            explanation += `لذلك فهي <strong>مكافئة</strong> للزوايا الأخرى.`;
+        } else {
+            explanation = `الزاوية <span class="highlight">${currentSelectedAngle}°</span> `;
+            if (Math.abs(currentSelectedAngle) >= 360) {
+                const direction = currentSelectedAngle > 0 ? "في اتجاه عقارب الساعة" : "عكس اتجاه عقارب الساعة";
+                const rotations = getRotations(currentSelectedAngle);
+                if (rotations) explanation += `تدور ${rotations} ${direction} `;
+            }
+            explanation += `وتنتهي عند ${selectedNorm}°، `;
+            explanation += `وهو نفس نهاية الزاوية الأساسية ${currentBaseAngle}° (${baseNorm}°)، `;
+            explanation += `لذلك فهي <strong>ليست الزاوية المختلفة</strong>.`;
+        }
+        
+        // عرض الزاوية المختلفة الصحيحة
+        explanation += `<br><br>✓ <strong>الزاوية المختلفة هي:</strong> <span class="correct-highlight">${currentCorrectAnswer}°</span><br>`;
+        explanation += `لأنها تنتهي عند وضع مختلف تماماً (${normalizeAngle(currentCorrectAnswer)}°).`;
+        
+        explanationText.innerHTML = explanation;
+        explanationBox.classList.add('active');
+    }
+
+    function endGame() {
+        // تحديث شريط التقدم ليصل إلى 100%
+        document.getElementById('progress-bar').style.width = "100%";
+        
+        showScreen('screen-end');
+        document.getElementById('final-name').textContent = studentName;
+        document.getElementById('final-score').textContent = score;
+        
+        // تحديث الإحصائيات
+        document.getElementById('total-questions').textContent = totalQuestions;
+        document.getElementById('correct-answers').textContent = score;
+        document.getElementById('wrong-answers').textContent = wrongAnswers;
+        
+        // حساب النسبة المئوية
+        const percentage = Math.round((score / totalQuestions) * 100);
+        const percentageFill = document.getElementById('percentage-fill');
+        setTimeout(() => {
+            percentageFill.style.width = percentage + "%";
+            percentageFill.textContent = percentage + "%";
+        }, 300);
+        
+        // رسالة النهاية
+        const title = document.getElementById('end-title');
+        const messageEl = document.getElementById('result-message');
+        
+        if (score >= 9) {
+            title.textContent = "ممتازة يا بطلة! 🌟";
+            messageEl.innerHTML = `أحرزتِ <span style="color:#00b09b;font-weight:900">${score}</span> من أصل ${totalQuestions}!<br>فهمكِ الممتاز يستحق الإشادة!`;
+            messageEl.style.color = "#00b09b";
+        } else if (score >= 7) {
+            title.textContent = "أحسنتِ جداً! 👏";
+            messageEl.innerHTML = `أحرزتِ <span style="color:#5a3a85;font-weight:900">${score}</span> من أصل ${totalQuestions}!<br>لديكِ فهم جيد جداً للمفهوم!`;
+            messageEl.style.color = "#5a3a85";
+        } else if (score >= 5) {
+            title.textContent = "جيد! 👍";
+            messageEl.innerHTML = `أحرزتِ <span style="color:#764ba2;font-weight:900">${score}</span> من أصل ${totalQuestions}!<br>تحتاجين لمراجعة بسيطة على المفهوم.`;
+            messageEl.style.color = "#764ba2";
+        } else {
+            title.textContent = "يمكنكِ الأفضل! 💪";
+            messageEl.innerHTML = `أحرزتِ <span style="color:#ff416c;font-weight:900">${score}</span> من أصل ${totalQuestions}.<br>لا تقلقي! الممارسة ستساعدك كثيراً.`;
+            messageEl.style.color = "#ff416c";
+        }
+    }
+
+    // تركيز تلقائي على حقل الإدخال عند التحميل
+    window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            document.getElementById('studentNameInput').focus();
+        }, 200);
+    });
+</script>
+
+</body>
+</html>
